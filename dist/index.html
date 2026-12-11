@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102d36">
+  <meta name="description" content="Observatoire participatif de l’eau, de l’assainissement et de la résilience urbaine à Pikine. Prototype de l’équipe SamaGox.">
+  <title>NDOX360 · Tableau de bord</title>
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="icons.js"></script>
+  <script defer src="data.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="parcours.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip">Accéder au contenu</a>
+  <aside id="sidebar"></aside>
+  <button id="scrim" aria-label="Fermer le menu" hidden></button>
+  <div class="workspace">
+    <header id="topbar"></header>
+    <main id="main" tabindex="-1"></main>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialogTitle"></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
