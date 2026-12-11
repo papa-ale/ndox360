@@ -36,6 +36,13 @@ function initialData(){
 const STORAGE='ndox360-pikine-demo-v1';
 function readData(){try{const d=JSON.parse(localStorage.getItem(STORAGE));if(d&&Array.isArray(d.records)&&Array.isArray(d.ledger)&&Array.isArray(d.offers)&&Number.isInteger(d.step)&&d.step>=0&&d.step<=8)return d;}catch{}return initialData();}
 let db=readData();
+const ROLES = {citizen:'Citoyen', relay:'Relais de quartier', town:'Mairie'};
+const CITIZEN = 'Awa Ndiaye';
+if (!Object.hasOwn(ROLES,db.role)) db.role='citizen';
+if (!Array.isArray(db.actions)) db.actions=[];
+for (const record of db.records) {
+  if (!record.owner && (record.guided || record.id.startsWith('SIG-'))) record.owner=CITIZEN;
+}
 function save(){try{localStorage.setItem(STORAGE,JSON.stringify(db));}catch{toast('Enregistrement local indisponible. La session reste active.');}}
 function nextDate(){return new Date(Math.max(Date.UTC(2026,11,11,10),...db.records.map(r=>Date.parse(r.date)))+60000).toISOString();}
 function frDate(value){return new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Africa/Dakar'}).format(new Date(value));}
