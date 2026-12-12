@@ -5,39 +5,18 @@
   max-width:1160px;
   margin:0 auto;
 }
-.as-hero {
-  position:relative;
-  isolation:isolate;
-  overflow:hidden;
-  display:flex;
-  align-items:center;
-  min-height:218px;
-  padding:32px clamp(20px,4vw,52px);
-  border-radius:20px;
-  background:var(--as-dark);
-  color:#fff;
-}
-.as-heading {position:relative;z-index:1;max-width:70%}
-.as-identity {display:inline-flex;align-items:center;gap:10px;color:#b9e4d5;font-size:14px;font-weight:650}
-.as-identity>span {color:#86b2a5}
-.as-hero h1 {margin:12px 0 8px;font-size:clamp(36px,4vw,58px);letter-spacing:-.045em}
-.as-hero p {font-size:16px;color:#cde0db;line-height:1.6}
-.as-hero p [lang] {color:white;font-weight:600}
-.as-art {
-  position:absolute;
-  z-index:0;
-  inset:0 0 0 auto;
-  width:32%;
-  display:grid;
-  place-items:center;
-  background:repeating-radial-gradient(circle at 55% 50%, transparent 0 19px,#82c4ad33 20px 21px,transparent 22px 34px);
-  mask-image:linear-gradient(90deg,transparent,#000 25%);
-}
-.as-disc {display:grid;place-items:center;width:120px;aspect-ratio:1;border-radius:50%;background:#eeb770;color:#173f3c;transform:rotate(-7deg)}
-.as-small {min-height:115px;padding-block:18px}
-.as-small h1 {font-size:32px;margin:4px 0}
-.as-small .as-disc {width:70px}
-.as-small .as-disc svg {width:41px}
+.as-hero {position:relative;display:grid;justify-items:center;gap:8px;padding:60px 16px 20px;border-radius:18px;background:var(--as-dark);color:white}
+.as-welcome {max-width:54ch;text-align:center;margin-bottom:10px}
+.as-welcome h1 {font-size:clamp(26px,3vw,36px);line-height:1.15}
+.as-welcome p {margin-top:7px;color:#deeee7;line-height:1.5}
+#as-language {position:absolute;right:12px;top:8px;min-height:44px;border:0;border-radius:8px;background-color:#e2f1e9;color:#16463c;padding-left:10px}
+.as-talk {display:grid;justify-items:center;gap:8px;font-size:17px;font-weight:650;color:white}
+.as-talk svg {box-sizing:content-box;padding:25px;background:#f2c080;color:#173f3c;border-radius:50%}
+.as-talk:hover svg {background:#ffcf93}
+.as-talk[aria-pressed=true] svg {background:#fff;outline:4px solid #89ccb6}
+.as-hero #as-status {color:white;text-align:center;margin:0}
+.as-hero #as-status:empty {display:none}
+.as-grid {margin-top:14px}
 .as-panel {background:white;border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.5vw,28px);margin-top:16px}
 #assistantForm label {display:block;font-size:17px;font-weight:680;margin-bottom:9px}
 .as-gloss,.as-tools small,.as-examples p,.as-topic small,.as-note {color:var(--as-muted)}
@@ -83,14 +62,6 @@
   .as-topic strong {font-size:15px}
 }
 @media(max-width:650px) {
-  .as-hero {min-height:174px;padding:20px;border-radius:15px}
-  .as-heading {max-width:82%}
-  .as-hero p {font-size:15px}
-  .as-art {width:24%;opacity:.85}
-  .as-disc {width:54px}
-  .as-disc svg {width:34px}
-  .as-small {min-height:105px}
-  .as-small .as-disc {width:50px}
   .as-grid {grid-template-columns:1fr}
   .as-topic {flex-direction:row;align-items:center;min-height:74px}
   .as-topic img {width:86px;height:76px;align-self:stretch;flex:none}
@@ -100,21 +71,8 @@
   .as-examples {margin-top:20px}
   .as-send {padding-inline:12px}
 }
-@media(max-width:360px) {.as-heading {max-width:100%}.as-art {display:none}.as-entry {gap:0}.as-send {padding-inline:8px}}
-.as-voice-start {display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:18px}
-.as-voice-start .as-mic {background:#f2c080;border-color:#f2c080;color:#193933}
-.as-voice-start .as-mic:hover {background:#ffcf93}
-.as-voice-start select {min-height:44px;font-size:15px;color:#16463c;background-color:#e2f1e9;border:0;border-radius:8px;padding:6px 12px}
 .as-tools:not(:has(*)) {display:none}
 @media(max-width:650px) {
-  .as-heading {max-width:100%;width:100%}
-  .as-hero h1 {font-size:clamp(29px,8vw,36px)}
-  .as-art {top:4px;right:4px;width:48px;height:48px;mask-image:none;background:none}
-  .as-disc,.as-small .as-disc {width:32px}
-  .as-disc svg,.as-small .as-disc svg {width:21px}
-  .as-identity {padding-right:32px}
-  .as-voice-start {gap:8px}
-  .as-voice-start select {padding-left:9px}
   body:has(.assistant) .mobilemenu,body:has(.assistant) #roleSelect {min-height:44px}
   body:has(.assistant) .mobilemenu {min-width:44px}
 }

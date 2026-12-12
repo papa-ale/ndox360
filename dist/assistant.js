@@ -36,41 +36,37 @@ function matchAssistantTopic(input){
 }
 
 let turns=[], pendingReport=null, activeRecognition=null, voiceLanguage='wo-SN', assistantDraft='';
+try {if(localStorage.getItem('samagox-language')==='fr')voiceLanguage='fr-SN';} catch {}
+const localText=(wo,fr)=>voiceLanguage==='wo-SN'?wo:fr;
 function stopAssistantVoice(){
   if(activeRecognition){const recognition=activeRecognition;activeRecognition=null;recognition.abort();}
   window.speechSynthesis?.cancel();
 }
 function resetAssistant(){stopAssistantVoice();turns=[];pendingReport=null;assistantDraft='';}
 function topicButton(topic){
-  return `<button class="as-topic" data-topic="${topic.id}"><img src="assets/${topic.image}.webp" alt=""><span><strong lang="wo">${topic.wo}</strong><small>${topic.fr}</small></span>${icon('chevron',16)}</button>`;
+  return `<button class="as-topic" data-topic="${topic.id}"><img src="assets/${topic.image}.webp" alt=""><span><strong>${localText(topic.wo,topic.fr)}</strong></span>${icon('chevron',16)}</button>`;
 }
 function asReply(wo,fr,controls=''){turns.push({wo,fr,controls});}
 function turnMarkup(turn,i){
-  if(turn.user)return `<div class="as-user"><span class="sr">Vous · </span>${esc(turn.user)}</div>`;
-  return `<div class="as-answer"><strong lang="wo">${esc(turn.wo)}</strong><p>${esc(turn.fr)}</p><div class="as-choices">${i===turns.length-1?turn.controls:''}${wolofVoice()?'<button data-read="'+i+'">'+icon('audio',16)+' Écouter en wolof</button>':''}</div></div>`;
+  if(turn.user)return `<div class="as-user"><span class="sr">${localText("Yow","Vous")} · </span>${esc(turn.user)}</div>`;
+  return `<div class="as-answer"><strong>${esc(localText(turn.wo,turn.fr))}</strong><div class="as-choices">${i===turns.length-1?(typeof turn.controls==='function'?turn.controls():turn.controls):''}${wolofVoice()?'<button data-read="'+i+'">'+icon('audio',16)+' '+localText('Déglu','Écouter')+'</button>':''}</div></div>`;
 }
-function wolofVoice(){return window.speechSynthesis?.getVoices().find(v=>/^wo(?:[-_]|$)/i.test(v.lang));}
-function voiceControls(){
-  return `<button class="as-mic" type="button" data-voice aria-pressed="false">${icon('mic',19)} <span><b lang="wo">Waxal</b> · Parler</span></button><select id="as-language" aria-label="Langue de dictée">${options([['wo-SN','Wolof'],['fr-SN','Français']],voiceLanguage)}</select>`;
-}
+function wolofVoice(){return window.speechSynthesis?.getVoices().find(v=>v.lang.split(/[-_]/)[0]===voiceLanguage.slice(0,2));}
 function assistantView(){
-  const talking=turns.length>0;
-  const canDictate=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
-  return `<div class="assistant">
-    <header class="as-hero ${talking?'as-small':''}"><div class="as-heading"><span class="as-identity">${icon('chat',19)} SamaGox <span> / </span> Assistant wolof</span>
-    <h1 lang="wo">${talking?'Sunu waxtaan':'Dalal ak jàmm !'}</h1>
-    <p>${talking?'Notre conversation': '<span lang="wo">Wax ma li xew ci sa gox.</span><br>Racontez-moi ce qui se passe dans votre quartier.'}</p>
-    ${!talking&&canDictate?'<div class="as-voice-start">'+voiceControls()+'</div>':''}</div>
-    <div class="as-art" aria-hidden="true"><div class="as-disc">${icon('chat',72)}</div></div></header>
-    <section class="as-panel" aria-label="Conversation avec SamaGox">
-    ${talking?`<div class="as-log" role="log" aria-label="Messages">${turns.map(turnMarkup).join('')}</div>`:''}
-    <form id="assistantForm"><label for="as-message"><span lang="wo">Sa bataaxal</span> <span class="as-gloss">/ Votre message</span></label>
-    <div class="as-entry"><input id="as-message" type="text" maxlength="500" autocomplete="off" value="${esc(assistantDraft)}" placeholder="Ex. Ndox mi dafa dagg" enterkeyhint="send"><button class="as-send" type="submit"><span lang="wo">Yónnee</span>${icon('send',18)}<span class="sr"> · Envoyer</span></button></div>
-    </form><div class="as-tools">${canDictate?(talking?voiceControls():''):'<small>Dictée indisponible sur ce navigateur.</small>'}
-    ${talking?'<button class="as-restart" data-fresh>Recommencer</button>':''}</div><p id="as-status" role="status"></p></section>
-    <section class="as-examples"><h2 lang="wo">Tànnal benn mbir</h2><p>Choisissez une situation pour commencer.</p>
-    <div class="as-grid">${assistantTopics.filter(t=>t.image).map(topicButton).join('')}</div></section>
-    <p class="as-note">${icon('flask',15)} Démonstration · Les signalements sont enregistrés sur cet appareil.</p></div>`;
+  const lang=voiceLanguage.slice(0,2);
+  return `<div class="assistant" lang="${lang}">
+    <header class="as-hero">
+    <select id="as-language" aria-label="${localText('Làkku xët wi','Langue d’affichage')}">${options([['wo-SN','Wolof'],['fr-SN','Français']],voiceLanguage)}</select>
+    <div class="as-welcome"><h1>${localText('Dalal ak jàmm !','Bienvenue sur SamaGox !')}</h1>
+    <p>${localText('Bësal mikro bi, wax ma li xew ci sa gox.','Appuyez sur le micro et racontez-moi ce qui se passe dans votre quartier.')}</p></div>
+    <button class="as-talk" data-voice aria-pressed="false">${icon('mic',54)}<span>${localText('Waxal','Parler')}</span></button>
+    <p id="as-status" role="status"></p></header>
+    <section class="as-panel" aria-label="SamaGox">
+    ${turns.length?`<div class="as-log" role="log" aria-label="${localText('Waxtaan','Conversation')}">${turns.map(turnMarkup).join('')}</div>`:''}
+    <form id="assistantForm"><div class="as-entry"><input id="as-message" aria-label="${localText('Sa bataaxal','Votre message')}" placeholder="${localText('Bindal fii…','Écrire un message…')}" maxlength="500" autocomplete="off" value="${esc(assistantDraft)}" enterkeyhint="send"><button class="as-send" aria-label="${localText('Yónnee','Envoyer')}">${icon('send',20)}</button></div></form>
+    ${turns.length?`<button class="as-restart" data-fresh>${localText('Doorati','Recommencer')}</button>`:''}</section>
+    <section class="as-examples"><h2>${localText('Tànnal benn mbir','Choisir une situation')}</h2><div class="as-grid">${assistantTopics.filter(t=>t.image).map(topicButton).join('')}</div></section>
+    <p class="as-note">${icon('flask',15)} ${localText('Nattukaay · Fii ci sa aparey lañuy denc sa yégle yi.','Démo · Vos signalements restent sur cet appareil.')}</p></div>`;
 }
 function updateConversation(){
   stopAssistantVoice();
@@ -81,7 +77,7 @@ function updateConversation(){
 function reportSummary(){
   const {topic,zone}=pendingReport;
   asReply(topic.wo+' · '+zone+'. Ndax nu denc ko ?',topic.fr+' · '+zone+'. Enregistrer ce signalement sur cet appareil ?',
-    '<button class="as-positive" data-confirm><span lang="wo">Waaw, denc ko</span> · Confirmer</button><button data-zone-change>Changer de quartier</button><button data-fresh>Annuler</button>');
+    ()=>`<button class="as-positive" data-confirm>${localText('Denc ko','Confirmer')}</button><button data-zone-change>${localText('Soppi gox bi','Changer de quartier')}</button><button data-fresh>${localText('Bàyyi','Annuler')}</button>`);
 }
 function askZone(){
   pendingReport.zone=null;
@@ -98,11 +94,11 @@ function answerAssistant(input,selected){
   if(topic?.id==='track'){
     pendingReport=null;
     asReply('Man nga xool sa yégle yi fii.', 'Ouvrez la liste pour consulter les dossiers et leur statut.',
-      '<a href="#dossiers">Voir les signalements '+icon('chevron',15)+'</a>');
+      ()=>'<a href="#dossiers">'+localText('Xool yégle yi','Voir les signalements')+' '+icon('chevron',15)+'</a>');
   }else if(topic){
     if(db.role!=='citizen'){
       pendingReport=null;
-      asReply(topic.wo, 'Consultez les dossiers correspondants dans '+MODULES[topic.mod].name+'.',`<a href="#${topic.mod}">Ouvrir ${MODULES[topic.mod].name}</a>`);
+      asReply(topic.wo, 'Consultez les dossiers correspondants dans '+MODULES[topic.mod].name+'.',()=>`<a href="#${topic.mod}">${localText("Ubbi","Ouvrir")} ${MODULES[topic.mod].name}</a>`);
     }else{
       pendingReport={topic,description:input,zone:findZone(input)};
       if(pendingReport.zone)reportSummary();else askZone();
@@ -120,45 +116,46 @@ function toggleDictation(){
   if(activeRecognition){activeRecognition.stop();return;}
   const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
   const status=$('#as-status'),button=$('[data-voice]');
+  if(!Recognition){status.textContent=localText('Mikro bi doxul fii. Bindal wala tànn nataal.','Micro indisponible. Écrivez ou choisissez une image.');return;}
   const recognition=new Recognition();
   activeRecognition=recognition;
   recognition.lang=voiceLanguage;
   recognition.interimResults=false;
-  const restore=()=>{if(activeRecognition!==recognition)return;activeRecognition=null;button.setAttribute('aria-pressed','false');button.querySelector('span').innerHTML='<b lang="wo">Waxal</b> · Parler';};
+  const restore=()=>{if(activeRecognition!==recognition)return;activeRecognition=null;button.setAttribute('aria-pressed','false');button.querySelector('span').textContent=localText('Waxal','Parler');};
   recognition.onresult=e=>{
     if(recognition!==activeRecognition)return;
     const message=$('#as-message');
     message.value=(message.value+' '+e.results[e.resultIndex][0].transcript).trim().slice(0,500);
-    assistantDraft=message.value;status.textContent='Relisez votre message, puis appuyez sur Yónnee pour l’envoyer.';message.focus();
+    assistantDraft=message.value;status.textContent=localText('Jàngal sa bataaxal, ba noppi yónnee ko.','Relisez votre message, puis appuyez sur Envoyer pour l’envoyer.');message.focus();
   };
   recognition.onerror=e=>{
     if(activeRecognition!==recognition)return;
-    status.textContent=e.error==='not-allowed'?'Accès au micro refusé. Vous pouvez toucher une image ou écrire.':
-      e.error==='no-speech'?'Aucune parole détectée. Réessayez ou touchez une image.':'La dictée ne fonctionne pas dans cette langue sur cet appareil. Touchez une image ou écrivez.';
+    status.textContent=e.error==='not-allowed'?localText('Kenn mayul mikro bi. Bindal wala tànn nataal.','Accès au micro refusé. Vous pouvez toucher une image ou écrire.'):
+      e.error==='no-speech'?localText('Dégguma dara. Jéemaatal wala tànn nataal.','Aucune parole détectée. Réessayez ou touchez une image.'):localText('Mikro bi doxul ci làkk wii. Bindal wala tànn nataal.','La dictée ne fonctionne pas dans cette langue sur cet appareil. Touchez une image ou écrivez.');
     restore();
   };
-  recognition.onend=()=>{if(activeRecognition!==recognition)return;restore();if(status.dataset.listening===status.textContent)status.textContent='Dictée terminée. Vous pouvez réessayer ou écrire.';};
+  recognition.onend=()=>{if(activeRecognition!==recognition)return;restore();if(status.dataset.listening===status.textContent)status.textContent=localText('Jeex na. Jéemaatal wala bind.','Dictée terminée. Vous pouvez réessayer ou écrire.');};
   try{
-    button.setAttribute('aria-pressed','true');button.querySelector('span').textContent='Arrêter';
-    status.textContent=status.dataset.listening='Parlez maintenant. Appuyez sur Arrêter quand vous avez terminé.';
+    button.setAttribute('aria-pressed','true');button.querySelector('span').textContent=localText('Taxawal','Arrêter');
+    status.textContent=status.dataset.listening=localText('Waxal léegi.','Parlez maintenant. Appuyez sur Arrêter quand vous avez terminé.');
     recognition.start();
-  }catch{restore();status.textContent='Micro indisponible. Touchez une image ou écrivez.';}
+  }catch{restore();status.textContent=localText('Mikro bi doxul. Bindal wala tànn nataal.','Micro indisponible. Touchez une image ou écrivez.');}
 }
 document.addEventListener('input',e=>{if(e.target.id==='as-message')assistantDraft=e.target.value;});
-document.addEventListener('change',e=>{if(e.target.id==='as-language'){activeRecognition?.stop();voiceLanguage=e.target.value;}});
+document.addEventListener('change',e=>{if(e.target.id==='as-language'){stopAssistantVoice();voiceLanguage=e.target.value;try{localStorage.setItem('samagox-language',voiceLanguage.slice(0,2));}catch{}render();$('#as-language').focus();}});
 document.addEventListener('submit',e=>{
   if(e.target.id!=='assistantForm')return;
   e.preventDefault();const input=$('#as-message'),message=input.value.trim();
   if(message)answerAssistant(message);
-  else {$('#as-status').textContent='Écrivez un message ou choisissez une image.';input.focus();}
+  else {$('#as-status').textContent=localText('Bindal wala tànn nataal.','Écrivez un message ou choisissez une image.');input.focus();}
 });
 document.addEventListener('click',e=>{
   const t=e.target.closest('.assistant button');if(!t)return;
-  if(t.dataset.topic){const topic=assistantTopics.find(v=>v.id===t.dataset.topic);answerAssistant(topic.wo,topic);}
+  if(t.dataset.topic){const topic=assistantTopics.find(v=>v.id===t.dataset.topic);answerAssistant(localText(topic.wo,topic.fr),topic);}
   if(t.hasAttribute('data-fresh')){resetAssistant();updateConversation();$('#as-message').focus();}
   if(t.hasAttribute('data-voice'))toggleDictation();
   if(t.dataset.read!==undefined && wolofVoice()){
-    const speech=new SpeechSynthesisUtterance(turns[Number(t.dataset.read)].wo);
+    const speech=new SpeechSynthesisUtterance(localText(turns[Number(t.dataset.read)].wo,turns[Number(t.dataset.read)].fr));
     speech.voice=wolofVoice();speech.lang=speech.voice.lang;window.speechSynthesis.cancel();window.speechSynthesis.speak(speech);
   }
   if(t.dataset.zone && pendingReport)answerAssistant(t.dataset.zone);
@@ -167,8 +164,8 @@ document.addEventListener('click',e=>{
     const {topic,zone,description}=pendingReport;
     const record=addCitizenReport(topic.mod,CATS[topic.mod][topic.category],zone,topic.fr,description);
     pendingReport=null;save();
-    asReply('Denc nañu sa yégle.', 'Signalement '+record.id+' enregistré dans la démo · '+zone+'.',
-      `<button data-record="${esc(record.id)}">Voir mon signalement ${icon('chevron',15)}</button>`);
+    asReply('Denc nañu sa yégle '+record.id+' · '+zone+'.', 'Signalement '+record.id+' enregistré dans la démo · '+zone+'.',
+      ()=>`<button data-record="${esc(record.id)}">${localText("Xool sama yégle","Voir mon signalement")} ${icon('chevron',15)}</button>`);
     updateConversation();
   }
 });
