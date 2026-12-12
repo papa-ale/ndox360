@@ -47,3 +47,12 @@ function save(){try{localStorage.setItem(STORAGE,JSON.stringify(db));}catch{toas
 function nextDate(){return new Date(Math.max(Date.UTC(2026,11,11,10),...db.records.map(r=>Date.parse(r.date)))+60000).toISOString();}
 function frDate(value){return new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Africa/Dakar'}).format(new Date(value));}
 
+function addCitizenReport(mod,category,zone,title,desc){
+  const centre=CENTRES[ZONES.indexOf(zone)];
+  const n=db.records.reduce((max,r)=>Math.max(max,Number(/^SIG-(\d+)$/.exec(r.id)?.[1]||0)),0)+1;
+  const record={id:'SIG-'+String(n).padStart(3,'0'),owner:CITIZEN,title,category,mod,zone,
+    x:centre[0]+(n%3)*1.5,y:centre[1]+(n%4)*1.2,date:nextDate(),status:'À vérifier',desc,factors:null};
+  db.records.unshift(record);
+  return record;
+}
+

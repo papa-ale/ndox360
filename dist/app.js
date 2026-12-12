@@ -1,5 +1,5 @@
 const $ = s => document.querySelector(s);
-const NAV={accueil:'Tableau de bord',dossiers:'Signalements',...Object.fromEntries(Object.entries(MODULES).map(([k,v])=>[k,v.name]))};
+const NAV={assistant:'Assistant wolof',accueil:'Tableau de bord',dossiers:'Signalements',...Object.fromEntries(Object.entries(MODULES).map(([k,v])=>[k,v.name]))};
 let page='', zoom=1,selectedPin=null,layer='all',pan={x:0,y:0},tableFilter='all',zoneFilter='all',searchText='',activeId=null,formModule='clean';
 const dialog=$('#dialog');
 const steps=['Déposer le signalement','Catégoriser et localiser','Regrouper les alertes','Calculer la priorité','Parrainer le caniveau','Confirmer sur le terrain','Affecter une équipe','Valider la preuve et clôturer'];
@@ -11,7 +11,7 @@ function toast(msg){$('#toast').textContent=msg;$('#toast').classList.add('show'
 function closeMenu(){document.body.classList.remove('menu-open');$('#scrim').hidden=true;}
 function drawShell(){
  const nav=(k,ic,extra='')=>`<a href="#${k}" class="navlink ${page===k?'active':''}" ${page===k?'aria-current="page"':''}><span class="navicon ${extra}">${icon(ic,19)}</span>${pageLabel(k)}</a>`;
- $('#sidebar').innerHTML=`<a href="#accueil" class="brand" aria-label="NDOX360, accueil"><img src="logo.svg" alt=""><span>NDOX<span>360</span></span></a><div class="brandLine"></div><nav aria-label="Navigation principale"><div class="navlabel">${ROLES[db.role]}</div>${nav('accueil','grid')}${nav('dossiers','list')}<div class="navlabel second">Modules</div>${Object.entries(MODULES).map(([k,v])=>nav(k,v.icon,v.color)).join('')}</nav><div class="sideBottom"><div class="territory"><span class="territoryIcon">${icon('pin',19)}</span><div><small>Territoire pilote</small><strong>Pikine, Dakar</strong></div></div><div class="school"><span class="schoolIcon">${icon('building',18)}</span><div><strong>Équipe SamaGox</strong><small>École Polytechnique de Thiès</small></div></div></div>`;
+ $('#sidebar').innerHTML=`<a href="#assistant" class="brand" aria-label="NDOX360, accueil"><img src="logo.svg" alt=""><span>NDOX<span>360</span></span></a><div class="brandLine"></div><nav aria-label="Navigation principale"><div class="navlabel">${ROLES[db.role]}</div>${nav('assistant','chat')}${nav('accueil','grid')}${nav('dossiers','list')}<div class="navlabel second">Modules</div>${Object.entries(MODULES).map(([k,v])=>nav(k,v.icon,v.color)).join('')}</nav><div class="sideBottom"><div class="territory"><span class="territoryIcon">${icon('pin',19)}</span><div><small>Territoire pilote</small><strong>Pikine, Dakar</strong></div></div><div class="school"><span class="schoolIcon">${icon('building',18)}</span><div><strong>Équipe SamaGox</strong><small>École Polytechnique de Thiès</small></div></div></div>`;
  $('#topbar').innerHTML=`<div class="crumb"><button class="iconbtn mobilemenu" aria-label="Ouvrir le menu" data-act="menu">${icon('menu')}</button><span class="crumbIcon">${icon('layers',17)}</span><span class="parentCrumb">Observatoire territorial</span><span class="slash">/</span><strong>${pageLabel(page)}</strong></div><div class="topActions"><label class="profileSwitch"><span>Profil démo</span><select id="roleSelect" aria-label="Profil de démonstration">${options(Object.entries(ROLES),db.role)}</select></label></div>`;
 }
 function intro(title,sub,action=''){return `<div class="intro"><div><h1>${title}</h1><p>${sub}</p></div>${action}</div>`;}
@@ -53,9 +53,10 @@ function moduleView(){
  let offers=page==='aqua'&&db.offers.length?`<section class="card offers"><header class="panelHead"><h2>Solidarité hydrique</h2></header>${db.offers.map(o=>`<div class="ledgerRow"><span class="rowIcon cyan">${icon('drop',18)}</span><div><strong>${esc(o.volume)} L · ${esc(o.zone)}</strong><small>${esc(o.who)} · Offre simulée</small></div></div>`).join('')}</section>`:'';
  return intro(mod.name,mod.desc,reportButton())+`<div class="moduleBanner ${mod.color}"><span class="bigicon">${icon(mod.icon,30)}</span><div><strong>${num} signalements</strong><p>Territoire pilote de Pikine</p></div>${extra}</div>`+offers+listings(page);
 }
-function render(){drawShell();$('#main').innerHTML=(page==='accueil'?home():moduleView())+`<footer>NDOX360 <span>·</span> SamaGox <span>·</span> École Polytechnique de Thiès</footer>`;drawMaps();document.title=pageLabel(page)+' · NDOX360';}
+function render(){drawShell();$('#main').innerHTML=(page==='assistant'?assistantView():page==='accueil'?home():moduleView())+`<footer>NDOX360 <span>·</span> SamaGox <span>·</span> École Polytechnique de Thiès</footer>`;drawMaps();document.title=pageLabel(page)+' · NDOX360';}
 function route(){
- const target=location.hash.slice(1);page=Object.hasOwn(NAV,target)?target:'accueil';if(dialog.open)dialog.close();closeMenu();render();window.scrollTo(0,0);
+ stopAssistantVoice();
+ const target=location.hash.slice(1);page=Object.hasOwn(NAV,target)?target:db.role==='citizen'?'assistant':'accueil';if(dialog.open)dialog.close();closeMenu();render();window.scrollTo(0,0);
 }
 function go(k,filter='all'){tableFilter=filter;zoneFilter='all';searchText='';if(location.hash==='#'+k){route();}else location.hash=k;}
 function openBox(body,wide=false){dialog.className=wide?'wide':'';dialog.innerHTML=body;if(!dialog.open)dialog.showModal();dialog.scrollTop=0;const h=dialog.querySelector('#dialogTitle');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}}

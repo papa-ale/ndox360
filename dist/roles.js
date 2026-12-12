@@ -12,11 +12,12 @@ function visibleRecords() {
 
 function switchProfile(role) {
   if (!Object.hasOwn(ROLES,role)) return;
+  resetAssistant();
   db.role=role;
   selectedPin=null;
   if (dialog.open) dialog.close();
   save();
-  go(page==='rewards'?'rewards':'accueil');
+  go(page==='rewards'?'rewards':page==='assistant' && role==='citizen'?'assistant':'accueil');
 }
 
 function handoff() {

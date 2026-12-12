@@ -47,7 +47,7 @@ document.addEventListener('pointerdown',e=>{const vp=e.target.closest('.mapViewp
 document.addEventListener('pointermove',e=>{if(!drag)return;pan={x:drag.px+e.clientX-drag.x,y:drag.py+e.clientY-drag.y};clampPan(drag.vp);document.querySelectorAll('.mapSurface').forEach(el=>el.style.transform=`translate(${pan.x}px,${pan.y}px) scale(${zoom})`);});
 document.addEventListener('pointerup',()=>drag=null);document.addEventListener('pointercancel',()=>drag=null);
 document.addEventListener('click',e=>{
- const a=e.target.closest('a[href^="#"]');if(a&&!a.classList.contains('skip')){tableFilter='all';zoneFilter='all';searchText='';if(a.hash===location.hash){closeMenu();render();}return;}
+ const a=e.target.closest('a[href^="#"]');if(a?.classList.contains('skip')){e.preventDefault();$('#main').focus();return;}if(a){tableFilter='all';zoneFilter='all';searchText='';if(a.hash===location.hash){closeMenu();render();}return;}
  const t=e.target.closest('button');if(!t)return;
  if(t.dataset.record)return detail(t.dataset.record);
  if(t.dataset.handoff){switchProfile(t.dataset.handoff);return;}
@@ -95,9 +95,8 @@ document.addEventListener('submit',e=>{
  if(f.id==='stageForm')return advance(f);
  const d=new FormData(f);
  if(f.id==='reportForm' && db.role==='citizen'){
-  const m=d.get('mod'),zone=d.get('zone'),centre=CENTRES[ZONES.indexOf(zone)],n=db.records.filter(r=>r.id.startsWith('SIG-')).length+1;
-  const rec={id:'SIG-'+String(n).padStart(3,'0'),owner:CITIZEN,title:d.get('title').trim(),category:d.get('category'),mod:m,zone,x:centre[0]+(n%3)*1.5,y:centre[1]+(n%4)*1.2,date:nextDate(),status:'À vérifier',desc:d.get('desc').trim(),factors:null};
-  db.records.unshift(rec);tableFilter='all';zoneFilter='all';searchText='';refresh();detail(rec.id);toast('Signalement enregistré · '+rec.id);
+  const rec=addCitizenReport(d.get('mod'),d.get('category'),d.get('zone'),d.get('title').trim(),d.get('desc').trim());
+  tableFilter='all';zoneFilter='all';searchText='';refresh();detail(rec.id);toast('Signalement enregistré · '+rec.id);
  }else if(f.id==='offerForm'){db.offers.unshift({who:d.get('who').trim(),zone:d.get('zone'),volume:Number(d.get('volume'))});refresh();dialog.close();toast('Offre d’eau enregistrée dans la simulation.');}
 });
 $('#scrim').addEventListener('click',closeMenu);
